@@ -1,0 +1,54 @@
+rule: cross_arch
+purpose: Add scrutiny when generic code, asm-generic, DMA, or platform assumptions may not carry safely across architectures.
+default_phases:
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - post-merge-validation
+  - orchestrator
+match_by_paths:
+  - include/asm-generic/
+  - arch/
+  - include/linux/
+  - drivers/iommu/
+match_by_keywords:
+  - dma
+  - iommu
+  - cache
+  - endian
+  - 32-bit
+  - 64-bit
+  - alignment
+trigger_inputs:
+  - include/linux changes
+  - include/asm-generic changes
+  - arch-independent helper changes
+  - DMA or IOMMU changes
+  - cache coherency handling
+checks:
+  - consider 32-bit versus 64-bit assumptions
+  - consider endian and alignment behavior
+  - compare coherent and non-coherent DMA paths
+  - identify platform-specific helpers or workarounds
+decision_prompts:
+  - Is this generic code actually depending on one architecture's assumptions?
+  - Does the target platform set include non-coherent DMA or unusual alignment behavior?
+  - Would validating only one architecture leave a real blind spot?
+risk_upgrade_when:
+  - generic code is manually adapted without multi-arch reasoning
+  - DMA or coherency semantics differ across targets
+  - validation is planned on only one architecture while code is shared
+linked_playbooks:
+  - PB-CROSSARCH-GENERIC-CODE.md
+  - PB-DMA-IOMMU-COHERENCY.md
+linked_templates:
+  - upgrade_to_user_template.md
+  - stage_handoff_template.md
+handoff_fields:
+  - architectures_under_review
+  - architecture_specific_assumptions
+  - coherency_or_alignment_risks
+  - validation_coverage_gaps
+  - required_cross_arch_followup

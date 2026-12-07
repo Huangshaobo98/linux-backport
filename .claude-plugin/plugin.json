@@ -1,0 +1,21 @@
+{
+  "name": "linux-kernel-backport",
+  "description": "Audit-first Linux kernel backport workflow for older kernel trees: patch-series replay, conflict triage, prerequisite-chain analysis, landed-backport validation, and delivery gates.",
+  "version": "3.0.1",
+  "author": {
+    "name": "Shaobo Huang",
+    "email": "shaobohuang.1998@gmail.com"
+  },
+  "homepage": "https://github.com/Huangshaobo98/linux-kernel-backport",
+  "repository": "https://github.com/Huangshaobo98/linux-kernel-backport",
+  "license": "MIT",
+  "keywords": [
+    "linux",
+    "kernel",
+    "backport",
+    "cherry-pick",
+    "conflict-resolution",
+    "patch-series",
+    "validation"
+  ]
+}

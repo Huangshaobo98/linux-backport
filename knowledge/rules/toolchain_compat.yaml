@@ -1,0 +1,49 @@
+rule: toolchain_compat
+purpose: Surface old-toolchain compatibility risk when backport code assumes newer compiler, binutils, attributes, builtins, or code-generation behavior.
+default_phases:
+  - pre-merge-gate
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - orchestrator
+match_by_paths:
+  - Makefile
+  - arch/
+  - scripts/
+  - include/linux/compiler
+match_by_keywords:
+  - __builtin
+  - attribute
+  - asm goto
+  - gcc
+  - clang
+  - binutils
+  - toolchain
+trigger_inputs:
+  - compiler builtin usage
+  - attribute and macro behavior changes
+  - code depending on newer code generation assumptions
+  - old kernel support on older compiler or binutils combinations
+checks:
+  - identify whether the backport assumes newer compiler support
+  - identify whether older toolchains may compile but generate different behavior
+  - identify whether warnings or UB masking differ across supported toolchains
+decision_prompts:
+  - Does this code rely on a builtin or attribute absent or weaker on old compilers?
+  - Could the old toolchain compile this but generate meaningfully different code?
+  - Is the validation plan tied only to one modern toolchain?
+risk_upgrade_when:
+  - supported toolchain range is unclear
+  - compile success is shown only on a modern toolchain
+  - generated-code assumptions matter for correctness
+linked_playbooks:
+  - PB-TOOLCHAIN-COMPAT.md
+linked_templates:
+  - stage_handoff_template.md
+  - upgrade_to_user_template.md
+handoff_fields:
+  - supported_toolchain_range
+  - newer_feature_assumptions
+  - generated_code_risks
+  - validation_toolchains_run
+  - unresolved_toolchain_questions

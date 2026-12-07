@@ -1,0 +1,51 @@
+rule: instrumentation_side_effects
+purpose: Catch runtime and semantic side effects from logging, tracepoints, debug counters, stats, and observability changes that appear harmless but perturb timing or locking.
+default_phases:
+  - pre-merge-gate
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - post-merge-validation
+match_by_paths:
+  - kernel/trace/
+  - include/trace/
+  - drivers/
+  - net/
+  - fs/
+match_by_keywords:
+  - tracepoint
+  - debug
+  - pr_debug
+  - dev_dbg
+  - stats
+  - counter
+  - log
+  - instrumentation
+trigger_inputs:
+  - debug or trace changes on hot paths
+  - stats and counter changes under locks
+  - added observability in timing-sensitive or teardown-sensitive code
+checks:
+  - determine whether the instrumentation runs on hot or lock-held paths
+  - determine whether the change alters ordering, timing, or contention
+  - separate diagnostic value from behavior risk
+decision_prompts:
+  - Could this observability change widen or shrink a race window?
+  - Does this added tracing or logging happen while locks are held?
+  - Is this debug-only path actually enabled in target builds?
+risk_upgrade_when:
+  - instrumentation alters hot-path timing or lock hold time
+  - trace or stats changes are treated as behavior-free without evidence
+  - validation ignores the instrumentation-enabled configuration
+linked_playbooks:
+  - PB-INSTRUMENTATION-SIDE-EFFECTS.md
+  - PB-PERF-TAIL-LATENCY.md
+linked_templates:
+  - stage_handoff_template.md
+  - upgrade_to_user_template.md
+handoff_fields:
+  - instrumentation_sites
+  - timing_or_locking_impact
+  - config_or_runtime_enablement
+  - unresolved_side_effect_risks
+  - required_observation_plan

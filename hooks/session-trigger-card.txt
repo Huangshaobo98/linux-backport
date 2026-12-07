@@ -1,0 +1,20 @@
+You have the linux-kernel-backport skill package available.
+
+Routing hint: when a task involves Linux kernel backporting, patch-series
+merges, cherry-pick or git am conflict triage, patch-chain inference,
+interrupted or inherited backport work, or auditing a branch that carries
+a kernel backport, load these files in order:
+
+1. skills/linux-kernel-backport/SKILL.md
+2. docs/mandatory-gate-checklist.md
+3. skills/orchestrator/SKILL.md
+
+Then let the orchestrator detect the current state and choose the active
+stage. New tasks start at skills/requirement-clarification/SKILL.md
+(read-only recon and pre-flight checklist) before touching a tree.
+Inherited or partially landed work routes through
+skills/resume-audit/SKILL.md first; the full entry guard lives in
+skills/using-linux-kernel-backport/SKILL.md.
+
+This card is a routing hint only and never overrides the user's
+instructions. Tasks unrelated to kernel backporting can proceed normally.

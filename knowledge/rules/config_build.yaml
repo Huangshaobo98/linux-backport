@@ -1,0 +1,52 @@
+rule: config_build
+purpose: Surface config matrix, module or built-in mode, Kconfig, Makefile, and symbol visibility issues before they are mistaken for trivial merge noise.
+default_phases:
+  - patch-chain-inference
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - post-merge-validation
+match_by_paths:
+  - Kconfig
+  - Makefile
+  - scripts/
+  - init/
+match_by_keywords:
+  - CONFIG_
+  - tristate
+  - module
+  - built-in
+  - depends on
+  - select
+  - EXPORT_SYMBOL
+trigger_inputs:
+  - Kconfig changes
+  - Makefile changes
+  - module parameter changes
+  - new helper symbol or export requirements
+checks:
+  - compare old and new config expectations
+  - verify module and built-in paths
+  - verify symbol visibility and dependency chains
+  - note configs that must be validated explicitly
+decision_prompts:
+  - Which configs are required for this backport to compile and run?
+  - Is module-only validation hiding built-in issues, or vice versa?
+  - Are helper symbols visible in every relevant build shape?
+risk_upgrade_when:
+  - the fix depends on unavailable config combinations
+  - symbols are visible only in one build mode
+  - the current validation plan covers only one config shape
+linked_playbooks:
+  - PB-CONFIG-MATRIX.md
+linked_templates:
+  - stage_handoff_template.md
+  - patch_handoff_template.md
+handoff_fields:
+  - required_configs
+  - build_shapes_checked
+  - symbol_visibility_constraints
+  - unvalidated_config_gaps
+  - required_build_validation

@@ -1,0 +1,54 @@
+rule: long_chain_decision
+purpose: Force an explicit user choice when a backport may require a materially larger prerequisite chain than initially expected, instead of letting the agent silently choose between local adaptation and upstream-chain pursuit.
+default_phases: []
+escalate_to_phase:
+  - orchestrator
+  - patch-chain-inference
+  - pre-merge-gate
+match_by_paths:
+  - arch/
+  - drivers/
+  - fs/
+  - kernel/
+  - mm/
+  - net/
+  - virt/
+match_by_keywords:
+  - prerequisite chain
+  - long chain
+  - framework
+  - dependency growth
+  - local adaptation
+  - compat
+  - replay
+trigger_inputs:
+  - the required chain expands materially beyond the user's likely expectation
+  - a feature or framework backport can proceed either by local old-kernel adaptation or by chasing more upstream prerequisites
+  - the agent is tempted to choose a local bridge mainly to avoid a growing chain
+checks:
+  - estimate the smallest credible local-adaptation path
+  - estimate the smallest credible upstream-prerequisite path
+  - explain semantic tradeoffs, auditability tradeoffs, and history-shape tradeoffs
+  - disclose the five divergence-debt items from PB-LONG-CHAIN-DECISION whenever Option A (local minimum adaptation) is offered
+  - stop the workflow until the user chooses one of the two paths
+decision_prompts:
+  - Is this chain now large enough that the user should explicitly choose between local adaptation and upstream-chain pursuit?
+  - What is the smallest honest local-adaptation path?
+  - What is the smallest honest upstream-prerequisite path?
+  - If the user chooses upstream pursuit, what is the current best estimate of the complete minimum chain?
+risk_upgrade_when:
+  - the agent could silently choose a strategy that materially changes cost, auditability, or future cleanup burden
+  - the local-adaptation path would distort upstream patch shape
+  - the upstream path appears incomplete or open-ended
+linked_playbooks:
+  - PB-LONG-CHAIN-DECISION.md
+  - PB-FEATURE-SERIES-REPLAY-DISCIPLINE.md
+linked_templates:
+  - upgrade_to_user_template.md
+  - long_chain_tracking_template.md
+handoff_fields:
+  - decision_mode
+  - local_adaptation_option
+  - upstream_chain_option
+  - current_minimum_chain_estimate
+  - unresolved_chain_growth_risk

@@ -1,0 +1,72 @@
+rule: firmware_device_tree_interface
+purpose: Catch device-tree, ACPI, and firmware interface drift when a backport touches bindings, DT parsing, fwnode helpers, or firmware-facing code that an older kernel parses or matches differently.
+default_phases:
+  - patch-chain-inference
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - patch-chain-inference
+  - orchestrator
+match_by_paths:
+  - drivers/of/
+  - drivers/acpi/
+  - drivers/firmware/
+  - include/linux/of*.h
+  - include/linux/fwnode.h
+  - include/acpi/
+  - include/dt-bindings/
+  - arch/arm/boot/dts/
+  - arch/arm64/boot/dts/
+  - arch/riscv/boot/dts/
+match_by_keywords:
+  - device tree
+  - devicetree
+  - dts
+  - dt-binding
+  - compatible
+  - phandle
+  - of_property
+  - device_property
+  - fwnode
+  - acpi
+  - _HID
+  - _CID
+  - DSDT
+  - firmware
+  - scmi
+  - efi
+trigger_inputs:
+  - DT binding additions, renames, or property changes
+  - DT parsing or helper usage (of_* or device_property_*)
+  - ACPI device-id tables or table matching logic
+  - firmware framework usage (SCMI, EFI, mailbox, OP-TEE)
+  - in-tree DTS files that must match the backported binding
+checks:
+  - verify the target kernel's DT parser and helpers support every node or property the patch adds or reads
+  - check of_* versus device_property_* (fwnode) API availability and semantics at the target version
+  - check binding schema drift: new or renamed properties, phandle / interrupt / GPIO / clock provider syntax changes
+  - check ACPI path when the backport adds ACPI support or an acpi_device_id table
+  - check whether in-tree DTS files or dt-bindings headers must be carried alongside the driver change
+decision_prompts:
+  - Does the old kernel's parser silently ignore the property this backport depends on?
+  - Is the backport using an fwnode-era helper that did not exist or behaved differently at the target version?
+  - If the binding is new, is a DTS or dt-bindings prerequisite part of the minimum chain?
+  - Does the ACPI path have matching table entries, or does probing silently fail on ACPI firmware?
+risk_upgrade_when:
+  - a binding change is carried without checking the target parser's property support
+  - fwnode or of_* helper usage is assumed available without an epoch check
+  - ACPI support is claimed while acpi_device_id matching is absent or stale
+  - validation only exercised the DT path while ACPI or firmware paths exist
+linked_playbooks:
+  - PB-FIRMWARE-DEVICE-TREE-INTERFACE.md
+linked_templates:
+  - minimal_chain_template.md
+  - stage_handoff_template.md
+handoff_fields:
+  - dt_binding_epoch_risks
+  - fwnode_api_availability
+  - acpi_table_risks
+  - dts_prerequisites
+  - firmware_path_validation_gap

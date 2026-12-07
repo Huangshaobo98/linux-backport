@@ -1,0 +1,48 @@
+rule: process_handoff
+purpose: Standardize resumable handoff, escalation notes, and phase transitions across the package.
+default_phases:
+  - orchestrator
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+  - handoff-writer
+escalate_to_phase:
+  - orchestrator
+  - handoff-writer
+match_by_paths: []
+match_by_keywords:
+  - handoff
+  - escalation
+  - resume
+  - next step
+  - risk
+trigger_inputs:
+  - phase completion
+  - patch completion
+  - escalation point
+  - interrupted work
+checks:
+  - capture known versus unknown
+  - capture what is done versus deferred
+  - capture why the current decision was made
+  - capture explicit next actions
+decision_prompts:
+  - Could another engineer resume from this note without reopening the whole analysis?
+  - Does the note say what remains unproven?
+  - Is the next action concrete enough to execute immediately?
+risk_upgrade_when:
+  - execution continues without a written handoff
+  - user escalation occurs without a summarized decision record
+  - another agent could not resume safely from current notes
+linked_playbooks:
+  - PB-HANDOFF-WRITING.md
+linked_templates:
+  - patch_handoff_template.md
+  - stage_handoff_template.md
+  - upgrade_to_user_template.md
+handoff_fields:
+  - current_objective
+  - completed_work
+  - open_questions
+  - current_risks
+  - next_step

@@ -1,0 +1,51 @@
+rule: conflict_taxonomy
+purpose: Force symptom/justification/resolution classification of conflict hunks so each disposition is a positively detected cause with a mechanical operation, never an else-default guess; escalate hunks whose cause cannot be proven.
+default_phases:
+  - merge-conflict-triage
+escalate_to_phase:
+  - merge-conflict-triage
+  - pre-merge-gate
+  - orchestrator
+match_by_paths: []
+match_by_keywords:
+  - conflict
+  - unmerged
+  - context mismatch
+  - changed-line
+  - undefined symbol
+  - need-rebase
+  - defer-to-dep
+trigger_inputs:
+  - a conflict hunk with detectable structural shape (context drift, renamed token, changed or absent line, undefined symbol)
+  - a markerless modify/delete (DU/UD) conflict where the target lacks a file the commit modifies
+  - a detected prerequisite candidate whose sha may have been re-SHA'd by the distribution
+  - a rename or entry-list merge where the old token or source entry must survive verification
+checks:
+  - classify the structural symptom before editing; never infer the cause from the symptom alone
+  - positively detect the justification (dep probe, rename pattern, list-entry shape); unknown means escalate, not guess
+  - for target-file-absent, locate the creator commit with git log --diff-filter=A and accept it only as a real earlier ancestor not already carried
+  - match dependency presence in the target by subject, not sha, because distribution backports re-SHA commits
+  - never defer to a dependency that is already in the target; resolve the conflict in place instead
+  - a rename resolution must replace the old token everywhere and guard against false-rename inverse matches
+  - a missing symbol is a prerequisite gap; adding #ifdef or build scaffolding inside the commit is forbidden (need-rebase instead)
+decision_prompts:
+  - Was the justification positively detected with evidence, or is this the default branch of a guess?
+  - Is the detected dependency genuinely absent from the target history when matched by subject?
+  - Does the resolved block still contain the old token or a silently dropped source entry?
+risk_upgrade_when:
+  - a resolution is applied without a detected justification
+  - a dependency is deferred although it is already present in the target (dead loop)
+  - a rename merged with unverified inverse mappings
+  - build fixes are folded into the commit instead of returning need-rebase
+linked_playbooks:
+  - PB-CONFLICT-RESOLUTION-TAXONOMY.md
+  - PB-BACKPORT-CONFLICT-MECHANICS.md
+  - PB-BACKPORT-CONFLICT-PATTERNS.md
+linked_templates:
+  - patch_handoff_template.md
+handoff_fields:
+  - conflict_symptom
+  - conflict_justification
+  - resolution_applied
+  - prerequisite_dep_commit
+  - dep_in_target_subject_check

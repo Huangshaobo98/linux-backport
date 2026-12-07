@@ -1,0 +1,61 @@
+rule: failure_mode
+purpose: Classify what is going wrong during a backport by meaning (localization, boundary, dependency chain, context drift) before acting, so the resolving stage and the invariant at risk are explicit. Literature-cross-validated taxonomy (MigGPT / Porting Benchmark) plus a structural-complexity risk tier.
+# Trigger-driven: loads whenever a backport is not behaving and the agent must name the failure class.
+default_phases: []
+escalate_to_phase:
+  - orchestrator
+  - upstream-discovery
+  - patch-chain-inference
+  - merge-conflict-triage
+  - pre-merge-gate
+  - post-merge-validation
+match_by_paths: []
+match_by_keywords:
+  - "does not apply"
+  - "context mismatch"
+  - "conflict"
+  - "misplaced"
+  - "landing zone"
+  - "namespace"
+  - "rename"
+  - "prerequisite"
+  - "dependency"
+  - "semantic"
+  - "behaves differently"
+  - "locate"
+  - "structural"
+  - "adapt"
+  - "fragment"
+  - "boundary"
+  - "hunk"
+trigger_inputs:
+  - a patch fails to apply and the cause is not yet classified
+  - a same-named symbol or API exists in the target tree but may mean something different
+  - repeated conflicts suggest a missing non-local prerequisite
+  - the agent is about to skip, adapt, or re-implement without naming the failure class
+checks:
+  - assign the problem to one of F1 localization / F2 boundary / F3 dependency chain / F4 context drift
+  - name the resolving stage and the invariant at risk for that class
+  - apply the structural-complexity tier (text drift vs structural adaptation vs semantic reconstruction) to set the evidence bar
+  - confirm that compile or apply success does not close F4 (context drift) by itself
+decision_prompts:
+  - Which of F1-F4 is this, and which stage closes it?
+  - Is this conflict text drift, structural adaptation, or semantic reconstruction?
+  - What invariant is at risk if this class is misread?
+risk_upgrade_when:
+  - the failure class implies a materially larger chain (F3)
+  - the only resolution is re-implementation or a public-surface change (F4)
+  - the landing zone cannot be located and no lineage resolves it (F1)
+linked_playbooks:
+  - PB-FAILURE-MODE-TAXONOMY.md
+  - PB-BACKPORT-CONFLICT-MECHANICS.md
+  - PB-FRAMEWORK-API-DRIFT.md
+linked_templates:
+  - checkpoint_template.md
+  - stage_handoff_template.md
+handoff_fields:
+  - failure_class
+  - resolving_stage
+  - invariant_at_risk
+  - structural_complexity_tier
+  - evidence_collected

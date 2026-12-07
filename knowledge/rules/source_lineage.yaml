@@ -1,0 +1,51 @@
+rule: source_lineage
+purpose: Guide upstream source selection and lineage confidence before dependency analysis starts.
+default_phases:
+  - upstream-discovery
+escalate_to_phase:
+  - orchestrator
+  - upstream-discovery
+match_by_paths:
+  - MAINTAINERS
+  - drivers/
+  - arch/
+  - net/
+  - fs/
+  - kernel/
+  - include/linux/
+match_by_keywords:
+  - upstream
+  - stable
+  - maintainer tree
+  - vendor tree
+  - lineage
+trigger_inputs:
+  - missing upstream remote
+  - incomplete history or tags
+  - user provides only symptom or feature goal
+  - vendor-specific or platform-specific bug reports
+checks:
+  - prioritize mainline and stable first
+  - compare closest lineage before vendor trees
+  - record why each source is ranked
+  - identify minimum missing history needed to continue
+  - classify source tier for truthful commit-message attribution
+decision_prompts:
+  - Is the closest upstream anchor commit actually reachable from a credible tree, or only from a vendor fork?
+  - Does the candidate source patch exist in mainline, stable, or only in an opaque vendor branch?
+  - Do different candidate sources imply different root causes, and if so, which source best matches the symptom?
+risk_upgrade_when:
+  - no credible source can be confirmed
+  - only downstream folklore exists without auditable lineage
+  - target behavior differs materially across candidate trees
+linked_playbooks:
+  - PB-SOURCE-UPSTREAM-DISCOVERY.md
+  - PB-COMMIT-MESSAGE-ATTRIBUTION.md
+  - PB-WORKAROUND-QUIRK-INTERACTION.md
+linked_templates:
+  - stage_handoff_template.md
+handoff_fields:
+  - confirmed_sources
+  - candidate_sources
+  - missing_history
+  - next_lookup_step

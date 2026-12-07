@@ -1,0 +1,74 @@
+rule: framework_api_drift
+purpose: Surface cross-version framework API drift in driver core, IRQ, PCI, PM, block, and net framework hooks, where the older kernel lacks the API epoch the upstream patch was written against and a name-compatible helper may still behave differently.
+default_phases:
+  - patch-chain-inference
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - patch-chain-inference
+  - orchestrator
+match_by_paths:
+  - include/linux/device.h
+  - include/linux/pci.h
+  - include/linux/irq.h
+  - include/linux/blk*.h
+  - include/linux/pm*.h
+  - drivers/base/
+  - drivers/pci/
+  - kernel/irq/
+  - drivers/bus/
+match_by_keywords:
+  - framework
+  - probe
+  - remove
+  - shutdown
+  - devm_
+  - dev_pm_ops
+  - runtime pm
+  - irq domain
+  - irqchip
+  - pci_alloc_irq_vectors
+  - blk-mq
+  - genhd
+  - bus_type
+  - device link
+  - power domain
+  - genpd
+  - gpiolib
+  - clk framework
+trigger_inputs:
+  - helper or struct layout assumed from a newer framework epoch
+  - devm_*, pm, IRQ domain, PCI, or block framework hook usage
+  - probe / remove / shutdown style that matches a newer driver core epoch
+  - framework-era preparatory patches inside the upstream series
+  - struct field or callback additions that change layout or contract
+checks:
+  - identify the API epoch the upstream patch targets and when that epoch landed upstream
+  - verify availability and signature of every framework helper at the target version, including struct layout and callback contract
+  - distinguish compile-time availability from semantic compatibility: a helper may exist yet behave differently in an older epoch
+  - check whether probe-time ordering, devm teardown, IRQ domain, PM callbacks, or block layer expectations changed between epochs
+  - record epoch-gap prep patches as real prerequisites in the chain, not as local workarounds
+decision_prompts:
+  - Which kernel introduced the helper or struct the backport assumes, and does the target predate it?
+  - Does the helper exist at the target version but with different behavior (ordering, error handling, side effects)?
+  - Is the required epoch bridge a prerequisite commit, or is this becoming a local re-implementation?
+  - Does the framework change ripple into probe, PM, IRQ, or block paths that the original patch did not touch?
+risk_upgrade_when:
+  - a framework helper is assumed available without an epoch check
+  - the backport relies on name-compatible helpers whose behavior differs in the target epoch
+  - a framework gap is papered over with local scaffolding instead of a real prerequisite
+  - validation covers compile only, with no probe or runtime path exercise
+linked_playbooks:
+  - PB-FRAMEWORK-API-DRIFT.md
+linked_templates:
+  - minimal_chain_template.md
+  - aggregate_conflict_probe_template.md
+  - stage_handoff_template.md
+handoff_fields:
+  - target_api_epoch
+  - helper_availability_matrix
+  - semantic_compat_risks
+  - epoch_bridge_prerequisites
+  - framework_path_validation_gap

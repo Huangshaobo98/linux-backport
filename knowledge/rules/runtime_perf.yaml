@@ -1,0 +1,49 @@
+rule: runtime_perf
+purpose: Add runtime and tail-latency scrutiny for performance-sensitive changes that may look functionally correct while regressing behavior under load.
+default_phases:
+  - pre-merge-gate
+  - post-merge-validation
+escalate_to_phase:
+  - post-merge-validation
+  - orchestrator
+match_by_paths:
+  - kernel/sched/
+  - kernel/
+  - net/
+  - block/
+match_by_keywords:
+  - latency
+  - throughput
+  - fairness
+  - jitter
+  - contention
+  - wakeup
+  - hot path
+trigger_inputs:
+  - performance patch
+  - scheduler or hot-path changes
+  - lock contention changes
+  - user reports jitter or latency symptoms
+checks:
+  - distinguish throughput from tail-latency behavior
+  - require observation guidance for regressions that do not show in smoke tests
+  - note fairness and mode-shift risks
+decision_prompts:
+  - What user-visible regression would average throughput hide?
+  - Which tail or fairness metric best represents the risk?
+  - What runtime signal should trigger rollback?
+risk_upgrade_when:
+  - only average metrics are planned
+  - hot-path changes lack representative validation
+  - the backport alters contention or wakeup behavior
+linked_playbooks:
+  - PB-PERF-TAIL-LATENCY.md
+linked_templates:
+  - stage_handoff_template.md
+  - upgrade_to_user_template.md
+handoff_fields:
+  - workload_or_hot_path
+  - user_visible_perf_risk
+  - key_metrics
+  - rollback_signals
+  - remaining_perf_blind_spots

@@ -1,0 +1,62 @@
+rule: concurrency
+purpose: Add concurrency-specific scrutiny for locks, atomics, RCU, barriers, asynchronous work, and memory ordering.
+default_phases:
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - merge-conflict-triage
+  - orchestrator
+match_by_paths:
+  - kernel/locking/
+  - kernel/rcu/
+  - include/linux/
+  - kernel/
+match_by_keywords:
+  - lock
+  - unlock
+  - rcu
+  - atomic
+  - barrier
+  - READ_ONCE
+  - WRITE_ONCE
+  - workqueue
+  - completion
+trigger_inputs:
+  - lock
+  - unlock
+  - rcu
+  - atomic
+  - refcount
+  - barrier
+  - READ_ONCE
+  - WRITE_ONCE
+  - workqueue
+  - timer
+  - irq
+checks:
+  - verify locking scope and ordering assumptions
+  - verify RCU grace period and dereference rules
+  - verify atomicity and visibility assumptions
+  - verify async teardown and completion ordering
+decision_prompts:
+  - Is the target helper guaranteed to carry the same memory-ordering semantics?
+  - Did the manual adaptation move synchronization boundaries?
+  - Is a lockless read or async completion path now relying on undocumented behavior?
+risk_upgrade_when:
+  - lock or barrier changes are manually adapted
+  - the target tree has different async primitives or execution context
+  - semantic equivalence cannot be shown from code inspection
+linked_playbooks:
+  - PB-CONCURRENCY-RCU.md
+  - PB-CONCURRENCY-BARRIERS.md
+linked_templates:
+  - upgrade_to_user_template.md
+  - stage_handoff_template.md
+handoff_fields:
+  - synchronization_boundaries
+  - reader_updater_model
+  - ordering_assumptions
+  - unresolved_concurrency_risks
+  - required_validation

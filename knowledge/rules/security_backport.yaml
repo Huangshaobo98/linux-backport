@@ -1,0 +1,61 @@
+rule: security_backport
+purpose: Add security-specific scrutiny for CVE and vulnerability backports where urgency, disclosure constraints, and stable expectations can pressure people into skipping semantic proof.
+# Intentionally trigger-driven: this rule loads only when security signals are present rather than by unconditional phase default.
+default_phases: []
+escalate_to_phase:
+  - orchestrator
+  - pre-merge-gate
+  - post-merge-validation
+match_by_paths:
+  - security/
+  - mm/
+  - net/
+  - fs/
+  - kernel/
+match_by_keywords:
+  - CVE
+  - security
+  - vulnerability
+  - exploit
+  - use-after-free
+  - out-of-bounds
+  - infoleak
+  - privilege escalation
+trigger_inputs:
+  - user states the backport is a security fix or CVE
+  - disclosure timing or embargo constraints matter
+  - the proposed backport includes collateral refactors around the fix
+  - stable or downstream security handling is expected
+checks:
+  - verify the target tree has the same root-cause shape, not only a similar symptom
+  - keep the fix boundary minimal and separate collateral cleanup from the security fix
+  - distinguish exploit closure from symptom masking
+  - identify whether stable or security-team handling changes the submission path
+  - determine affectedness by config gate, then treat the upstream version range as narrowing only, then test backport status (changelog hit, fixed code or symbol present in target), then runtime preconditions
+  - emit exactly one of VULNERABLE / NOT_VULNERABLE / UNKNOWN; report UNKNOWN instead of calling an undetermined tree safe
+  - after landing, audit for silent failures: upstream revert not synced, follow-up fix missing, prerequisite missing
+  - detect upstream reverts with a "This reverts commit <sha>" log search and check downstream sync
+  - treat an intentional non-backport without a written reason in the target commit message as an omission when the affected-version check matches
+decision_prompts:
+  - Is this still the smallest equivalent fix, or is urgency being used to justify convenience changes?
+  - Does the target tree show the same vulnerability mechanism or only a superficially similar failure?
+  - Should this follow normal stable handling or the kernel security process?
+  - Was the fix proven carried in the target, or only assumed from an unchanged version string?
+  - Has upstream reverted or amended the fix after it landed, and did the target follow?
+risk_upgrade_when:
+  - collateral refactors are being justified as part of the security fix
+  - target-tree root-cause equivalence is unproven
+  - disclosure or submission-path constraints are unclear
+  - affectedness is reported as safe while the determination chain is incomplete (UNKNOWN reported as NOT_VULNERABLE)
+  - a landed fix has no post-merge audit for revert sync or follow-up fixes
+linked_playbooks:
+  - PB-SECURITY-CVE-BACKPORT.md
+  - PB-STABLE-SUBMISSION-MECHANICS.md
+linked_templates:
+  - upgrade_to_user_template.md
+handoff_fields:
+  - security_issue_id
+  - root_cause_equivalence
+  - minimal_fix_boundary
+  - disclosure_or_submission_constraints
+  - unresolved_security_validation

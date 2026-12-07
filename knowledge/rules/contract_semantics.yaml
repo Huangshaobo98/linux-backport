@@ -1,0 +1,56 @@
+rule: contract_semantics
+purpose: Catch semantic contract drift in return values, error codes, callbacks, and cross-file protocols even when function names and signatures still match.
+default_phases:
+  - patch-chain-inference
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - merge-conflict-triage
+  - orchestrator
+match_by_paths:
+  - include/linux/
+  - include/uapi/
+  - drivers/
+  - net/
+  - fs/
+match_by_keywords:
+  - errno
+  - return
+  - callback
+  - ops
+  - protocol
+  - contract
+  - -EINVAL
+  - -ENODEV
+trigger_inputs:
+  - error code changes
+  - callback contract changes
+  - same API name but different semantic expectations
+  - cross-file protocol changes between provider and consumer
+checks:
+  - identify the contract before and after the backport
+  - identify all meaningful producers and consumers
+  - determine whether behavior changed even if signature did not
+  - treat return-code drift as contract drift, not cosmetic churn
+decision_prompts:
+  - Does the old tree interpret this return path differently?
+  - Are provider and consumer still agreeing on callback or ops semantics?
+  - Is the API name the same while invariants changed underneath it?
+risk_upgrade_when:
+  - error code drift may alter scripts, tests, or user-space expectations
+  - callback semantics cannot be proven equivalent
+  - protocol changes affect multiple files or roles
+linked_playbooks:
+  - PB-ERROR-CODE-AND-CONTRACT-SEMANTICS.md
+  - PB-UAPI-ABI.md
+linked_templates:
+  - upgrade_to_user_template.md
+  - patch_handoff_template.md
+handoff_fields:
+  - contract_under_review
+  - producers_and_consumers
+  - semantic_delta
+  - compatibility_status
+  - unresolved_contract_questions

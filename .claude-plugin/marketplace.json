@@ -1,0 +1,20 @@
+{
+  "name": "linux-kernel-backport",
+  "description": "Linux kernel backport skill package",
+  "owner": {
+    "name": "Shaobo Huang",
+    "email": "shaobohuang.1998@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "linux-kernel-backport",
+      "description": "Audit-first Linux kernel backport workflow for older kernel trees: patch-series replay, conflict triage, prerequisite-chain analysis, landed-backport validation, and delivery gates.",
+      "version": "3.0.1",
+      "source": "./",
+      "author": {
+        "name": "Shaobo Huang",
+        "email": "shaobohuang.1998@gmail.com"
+      }
+    }
+  ]
+}

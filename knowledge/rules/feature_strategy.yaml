@@ -1,0 +1,49 @@
+rule: feature_strategy
+purpose: Control feature-introduction scope, subset decisions, kill switches, quirks, and interactions with existing downstream behavior.
+# Intentionally trigger-driven: this rule loads only when feature scope, subset, or workaround-interaction signals are present.
+default_phases: []
+escalate_to_phase:
+  - orchestrator
+  - pre-merge-gate
+match_by_paths:
+  - drivers/
+  - net/
+  - fs/
+  - kernel/
+match_by_keywords:
+  - feature
+  - enable
+  - support
+  - subset
+  - fallback
+  - quirk
+  - workaround
+trigger_inputs:
+  - user requests feature backport
+  - patch set spans capability enablement
+  - local quirks or workarounds already exist
+checks:
+  - decide whether subset backport is possible
+  - identify mandatory versus optional feature pieces
+  - look for existing local hacks that conflict with the incoming design
+  - require a rollback or kill-switch story for risky features
+decision_prompts:
+  - What is the narrowest feature slice that still solves the user request?
+  - Which optional patches can be left out safely?
+  - What local workaround could conflict with this feature subset?
+risk_upgrade_when:
+  - feature boundary changes from the original ask
+  - subset feasibility is unclear
+  - local workaround interaction may invert intended behavior
+linked_playbooks:
+  - PB-FEATURE-SUBSET.md
+  - PB-WORKAROUND-QUIRK-INTERACTION.md
+linked_templates:
+  - upgrade_to_user_template.md
+  - stage_handoff_template.md
+handoff_fields:
+  - feature_boundary
+  - mandatory_pieces
+  - optional_pieces
+  - workaround_interactions
+  - rollback_or_kill_switch

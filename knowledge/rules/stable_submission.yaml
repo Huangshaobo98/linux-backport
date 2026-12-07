@@ -1,0 +1,51 @@
+rule: stable_submission
+purpose: Preserve upstream equivalence, prerequisite metadata, and submission readiness when a backport is intended for Linux stable or a downstream stable-maintenance workflow.
+# Intentionally trigger-driven: this rule loads only when stable-readiness or submission metadata is part of the task.
+default_phases: []
+escalate_to_phase:
+  - pre-merge-gate
+  - post-merge-validation
+  - orchestrator
+match_by_paths:
+  - include/linux/
+  - include/uapi/
+  - drivers/
+  - net/
+  - fs/
+match_by_keywords:
+  - stable
+  - "Fixes:"
+  - "Cc: stable"
+  - AUTOSEL
+  - noautosel
+  - upstream commit
+trigger_inputs:
+  - user wants the backport to be stable-ready or submission-ready
+  - changelog or metadata preparation is part of the task
+  - prerequisites or version-floor tags matter
+  - the backport deviates from upstream and needs justification
+checks:
+  - verify an equivalent fix already exists upstream
+  - verify the backport remains reviewable, minimal, and tested
+  - record Fixes and stable-tag expectations or say why they do not apply
+  - document prerequisite ordering, version floors, or noautosel exceptions when needed
+  - document any deviation from upstream clearly
+decision_prompts:
+  - Is there an upstream commit anchoring this backport?
+  - Does the metadata state prerequisites, version floors, or exclusions clearly enough?
+  - If this backport differs from upstream, is the reason explicit and technically justified?
+risk_upgrade_when:
+  - upstream anchoring is weak or missing
+  - the backport drifts materially from upstream without explanation
+  - submission metadata is missing for a change intended for stable handling
+linked_playbooks:
+  - PB-STABLE-SUBMISSION-MECHANICS.md
+linked_templates:
+  - stage_handoff_template.md
+  - upgrade_to_user_template.md
+handoff_fields:
+  - upstream_commit
+  - fixes_tag
+  - stable_tags
+  - prerequisites_or_version_floor
+  - deviations_from_upstream

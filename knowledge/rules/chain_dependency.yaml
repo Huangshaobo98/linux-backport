@@ -1,0 +1,55 @@
+rule: chain_dependency
+purpose: Infer the minimum necessary patch chain and protect against naive bulk backports.
+default_phases:
+  - patch-chain-inference
+  - pre-merge-gate
+  - merge-conflict-triage
+escalate_to_phase:
+  - orchestrator
+  - patch-chain-inference
+  - pre-merge-gate
+match_by_paths:
+  - kernel/
+  - drivers/
+  - net/
+  - fs/
+match_by_keywords:
+  - fix
+  - prerequisite
+  - preparatory
+  - follow-up
+  - dependency
+  - series
+trigger_inputs:
+  - commit SHA
+  - patch series
+  - missing helper or API conflict
+  - order-sensitive prep patches
+checks:
+  - classify patches into four chain layers
+  - separate cleanup from semantic prerequisites
+  - record order-sensitive patches
+  - capture direct versus semantic dependencies
+  - state what breaks if only the final patch is carried
+decision_prompts:
+  - Is this patch needed for buildability, semantics, ordering, public surface, or only cleanup?
+  - If skipped, what specifically becomes unsafe or incorrect?
+  - Does the patch narrow or widen the feature boundary?
+risk_upgrade_when:
+  - required chain expands unexpectedly
+  - order dependence is present but not understood
+  - only the final patch is understood while prerequisites remain speculative
+linked_playbooks:
+  - PB-CHAIN-MINIMAL-SET.md
+  - PB-CHAIN-SERIES-ORDER.md
+linked_templates:
+  - minimal_chain_template.md
+  - patch_handoff_template.md
+handoff_fields:
+  - final_target_patch
+  - required_chain
+  - likely_required_chain
+  - candidate_chain
+  - proven_skippable_chain
+  - ordering_constraints
+  - unresolved_dependencies

@@ -1,0 +1,43 @@
+{
+  "name": "linux-kernel-backport",
+  "version": "3.0.1",
+  "description": "Audit-first Linux kernel backport workflow for older kernel trees: patch-series replay, conflict triage, prerequisite-chain analysis, landed-backport validation, and delivery gates.",
+  "author": {
+    "name": "Shaobo Huang",
+    "email": "shaobohuang.1998@gmail.com",
+    "url": "https://github.com/Huangshaobo98"
+  },
+  "homepage": "https://github.com/Huangshaobo98/linux-kernel-backport",
+  "repository": "https://github.com/Huangshaobo98/linux-kernel-backport",
+  "license": "MIT",
+  "keywords": [
+    "linux",
+    "kernel",
+    "backport",
+    "cherry-pick",
+    "conflict-resolution",
+    "patch-series",
+    "validation"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Linux Kernel Backport",
+    "shortDescription": "Backport, triage, and validate Linux kernel patches on older trees",
+    "longDescription": "An execution workflow for Linux kernel backports: replay patch series, classify conflicts, analyze prerequisite chains, validate landed changes, and close delivery gates with auditable evidence.",
+    "developerName": "Shaobo Huang",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/Huangshaobo98/linux-kernel-backport",
+    "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "defaultPrompt": [
+      "Backport this upstream fix to the target kernel tree.",
+      "Triage these cherry-pick conflicts by semantic meaning.",
+      "Audit whether this kernel backport is fully landed."
+    ]
+  }
+}

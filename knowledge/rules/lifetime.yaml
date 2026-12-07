@@ -1,0 +1,53 @@
+rule: lifetime
+purpose: Catch lifecycle, teardown, refcount, and state machine dependencies that often look like simple context conflicts.
+default_phases:
+  - patch-chain-inference
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - pre-merge-gate
+  - merge-conflict-triage
+  - orchestrator
+match_by_paths:
+  - drivers/
+  - fs/
+  - net/
+  - kernel/
+match_by_keywords:
+  - refcount
+  - get
+  - put
+  - release
+  - teardown
+  - unregister
+  - free
+trigger_inputs:
+  - teardown path changes
+  - get or put patterns
+  - unregister or free paths
+  - kobject or device lifetime changes
+checks:
+  - trace object ownership transitions
+  - compare initialization and teardown asymmetry
+  - verify error-path cleanup
+  - verify unload, hotplug, and late teardown behavior
+decision_prompts:
+  - Who owns this object before and after the backport?
+  - Where does the last reference drop happen in the target tree?
+  - Does the target tree free, unregister, or detach in a different order?
+risk_upgrade_when:
+  - manual adaptation changes ownership or release timing
+  - the target tree lacks equivalent cleanup helpers
+  - state transitions cannot be mapped one-to-one
+linked_playbooks:
+  - PB-LIFETIME-TEARDOWN.md
+linked_templates:
+  - upgrade_to_user_template.md
+  - patch_handoff_template.md
+handoff_fields:
+  - objects_under_review
+  - ownership_transitions
+  - teardown_sequence
+  - error_path_cleanup
+  - unresolved_lifetime_risks

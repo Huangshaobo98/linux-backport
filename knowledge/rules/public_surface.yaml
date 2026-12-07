@@ -1,0 +1,56 @@
+rule: public_surface
+purpose: Protect ABI, UAPI, exported symbols, and user-visible contracts from accidental silent drift during backporting.
+default_phases:
+  - patch-chain-inference
+  - pre-merge-gate
+  - merge-conflict-triage
+  - post-merge-validation
+escalate_to_phase:
+  - orchestrator
+  - pre-merge-gate
+  - merge-conflict-triage
+match_by_paths:
+  - include/uapi/
+  - include/linux/
+  - fs/proc/
+  - fs/sysfs/
+  - kernel/trace/
+match_by_keywords:
+  - uapi
+  - abi
+  - ioctl
+  - sysfs
+  - procfs
+  - netlink
+  - tracepoint
+  - EXPORT_SYMBOL
+trigger_inputs:
+  - include/uapi changes
+  - exported symbol changes
+  - sysfs or procfs changes
+  - tracepoint changes
+  - ioctl or netlink changes
+checks:
+  - identify user-visible contract changes
+  - decide whether feature boundary must shrink
+  - assess compatibility expectations for existing consumers
+  - require explicit user escalation if public surface changes
+decision_prompts:
+  - Does this change what userspace or out-of-tree consumers observe?
+  - Can the backport be subsetted to avoid changing public contract?
+  - Is compatibility breakage acceptable for this target tree?
+risk_upgrade_when:
+  - any ABI or UAPI change is required for the backport
+  - downstream consumers or tooling may break
+  - a user-visible behavior change cannot be contained
+linked_playbooks:
+  - PB-UAPI-ABI.md
+linked_templates:
+  - upgrade_to_user_template.md
+  - stage_handoff_template.md
+handoff_fields:
+  - public_contract
+  - likely_consumers
+  - compatibility_status
+  - containment_options
+  - required_user_decision
